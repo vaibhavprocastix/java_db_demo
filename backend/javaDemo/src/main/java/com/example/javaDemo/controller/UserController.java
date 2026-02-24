@@ -17,4 +17,15 @@ public class UserController {
 
     @GetMapping
     public List<User> getAllUsers(){return repo.findAll();}
+
+    @PutMapping("/{id}")
+    public User updateUser(@PathVariable Long id, @RequestBody User user){
+        User existing = repo.findById(id).orElseThrow(()->new RuntimeException("User not found"));
+        existing.setName(user.getName());
+        existing.setEmail(user.getEmail());
+        return repo.save(existing);
+    }
+
+    @DeleteMapping("/{id}")
+    public void deleteUser(@PathVariable Long id){repo.deleteById(id);}
 }

@@ -6,44 +6,76 @@
 </head>
 <body>
 
-<h2>User Registration</h2>
+<div class="container">
 
-<form id="userForm">
-    <input type="text" id="name" placeholder="Name" required>
-    <input type="email" id="email" placeholder="Email" required>
-    <button type="submit">Add User</button>
-</form>
+    <!-- FORM CARD -->
+    <div class="card">
+        <h1>User Management</h1>
 
-<h3>Users List</h3>
-<table id="usersTable">
-    <thead>
-        <tr>
-            <th>ID</th>
-            <th>Name</th>
-            <th>Email</th>
-        </tr>
-    </thead>
-    <tbody></tbody>
-</table>
+        <form id="userForm">
+            <input type="hidden" id="userId">
+
+            <div class="input-group">
+                <input type="text" id="name" placeholder="Name" required>
+            </div>
+
+            <div class="input-group">
+                <input type="email" id="email" placeholder="Email" required>
+            </div>
+
+            <button type="submit" id="submitBtn">Add User</button>
+        </form>
+    </div>
+
+    <!-- USERS LIST BELOW -->
+    <div class="table-card">
+        <h2>Registered Users</h2>
+        <table id="usersTable">
+            <thead>
+                <tr>
+                    <th>ID</th>
+                    <th>Name</th>
+                    <th>Email</th>
+                    <th>Actions</th>
+                </tr>
+            </thead>
+            <tbody></tbody>
+        </table>
+    </div>
+
+</div>
 
 <script>
 const API = "http://localhost:8080/users";
+const form = document.getElementById("userForm");
+const submitBtn = document.getElementById("submitBtn");
 
-document.getElementById("userForm").addEventListener("submit", async (e) => {
+form.addEventListener("submit", async (e) => {
     e.preventDefault();
 
+    const id = document.getElementById("userId").value;
     const user = {
         name: document.getElementById("name").value,
         email: document.getElementById("email").value
     };
 
-    await fetch(API, {
-        method: "POST",
-        headers: {"Content-Type": "application/json"},
-        body: JSON.stringify(user)
-    });
+    if (id) {
+        await fetch(`${API}/${id}`, {
+            method: "PUT",
+            headers: {"Content-Type": "application/json"},
+            body: JSON.stringify(user)
+        });
+    } else {
+        await fetch(API, {
+            method: "POST",
+            headers: {"Content-Type": "application/json"},
+            body: JSON.stringify(user)
+        });
+    }
 
-    document.getElementById("userForm").reset();
+    form.reset();
+    document.getElementById("userId").value = "";
+    submitBtn.textContent = "Add User";
     loadUsers();
 });
 
@@ -60,8 +92,24 @@ async function loadUsers() {
                 <td>${u.id}</td>
                 <td>${u.name}</td>
                 <td>${u.email}</td>
+                <td>
+                    <button class="edit-btn" onclick="editUser(${u.id}, '${u.name}', '${u.email}')">Edit</button>
+                    <button class="delete-btn" onclick="deleteUser(${u.id})">Delete</button>
+                </td>
             </tr>`;
     });
+}
+
+function editUser(id, name, email) {
+    document.getElementById("userId").value = id;
+    document.getElementById("name").value = name;
+    document.getElementById("email").value = email;
+    submitBtn.textContent = "Update User";
+}
+
+async function deleteUser(id) {
+    await fetch(`${API}/${id}`, { method: "DELETE" });
+    loadUsers();
 }
 
 loadUsers();
